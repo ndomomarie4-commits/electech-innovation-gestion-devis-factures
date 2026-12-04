@@ -1,0 +1,492 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{french.ldf}{\usepackage[french]{babel}}{\usepackage[provide=*,french]{babel}}
+\usepackage[a4paper,margin=2.2cm,top=2.3cm,bottom=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{mathptmx}
+\usepackage[scaled=.9]{helvet}
+\usepackage{courier}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[expansion=false]{microtype}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{assets/}}
+\urlstyle{tt}\def\UrlBreaks{\do\/\do\-\do\.}
+\newcommand{\aremplir}{{\color{red}\textbf{[à remplir]}}}
+\setlist{nosep,leftmargin=1.2em}
+\definecolor{bleu}{HTML}{0B4F9C}
+\definecolor{bleuclair}{HTML}{1E88E5}
+\newcommand{\todo}[1]{{\color{red}\textbf{[À compléter : #1]}}}
+\newcommand{\ttu}[1]{\texttt{#1}}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,keepspaces=true}
+\renewcommand{\arraystretch}{1.12}
+
+% --- Taux de participation (entiers, somme exigée : 100) -----------------
+\def\tauxMarie{34}
+\def\tauxTeddy{33}
+\def\tauxCyrille{33}
+\ifnum\numexpr\tauxMarie+\tauxTeddy+\tauxCyrille\relax=100 \else
+  \errmessage{La somme des taux de participation doit valoir exactement 100 \%}\fi
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ELECTECH INNOVATION SARL}
+\fancyhead[R]{\small Rapport R1 -- Projet « Factures \& Devis » en C++}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\titlespacing*{\section}{0pt}{1.1em}{0.5em}
+\titleformat{\section}{\large\bfseries\color{bleu}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{bleu}}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
+
+\begin{document}
+
+% ======================================================================
+% PAGE DE GARDE
+% ======================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+{\small RÉPUBLIQUE DU CAMEROUN -- Paix, Travail, Patrie\\
+UNIVERSITÉ DE YAOUNDÉ I\\
+\textbf{ISTILE}\par}
+\vspace{0.8cm}
+\includegraphics[width=0.52\textwidth]{logo_electech.png}\par
+\vspace{0.9cm}
+{\Large\bfseries\color{bleu} RAPPORT D’AVANCEMENT R1\par}
+\vspace{0.3cm}
+{\large Projet de semestre « Factures \& Devis » en C++\\
+Cours de programmation C/C++ et programmation orientée objet\\
+Semestre d’automne 2026-2027\par}
+\vspace{0.6cm}
+{\large\bfseries ELECTECH INNOVATION SARL (EIS)\par}
+\vspace{0.2cm}
+{\normalsize Groupe G4\par}
+\vspace{0.7cm}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}p{3.3cm}p{2.3cm}p{3.5cm}p{4.0cm}r@{}}
+\toprule
+\textbf{Nom et prénoms} & \textbf{Matricule} & \textbf{Adresse e-mail} & \textbf{Rôle} & \textbf{Taux}\\
+\midrule
+NDOMO Marie & 24ISTILE8321 & ndomoma4@gmail.com & Cheffe de projet ; concepteur de la base de données & \tauxMarie\,\%\\
+MODO Teddy & 26ISTILE4038 & taketapiol@gmail.com & Architecte C++ & \tauxTeddy\,\%\\
+TCHOUANTCHE Cyrille & 25ISTILE & cyrilletch@yahoo.com & Développeur PDF et interface ; qualité et documentation & \tauxCyrille\,\%\\
+\midrule
+\multicolumn{4}{r}{\textbf{Total}} & \textbf{100\,\%}\\
+\bottomrule
+\end{tabular}\par}
+\vspace{0.8cm}
+{\normalsize Enseignant : M. Amos Mbietieu\\
+Date de remise : 4 décembre 2026\\
+Dépôt Git : étiquette \ttu{R1} (voir le message d’envoi)\par}
+\vfill
+{\footnotesize Ce rapport rend compte de l’état d’avancement du groupe au jalon R1. Les entreprises, personnes, numéros et
+coordonnées qui y figurent sont fictifs.\par}
+\end{titlepage}
+\setcounter{page}{1}
+
+\noindent Ce rapport rend compte du jalon R1 : groupe et rôles, identité de l’entreprise fictive, audit des deux documents fournis,
+brouillon du dictionnaire des données, dépôt Git et projet CMake, et module de conversion des montants en lettres avec le test CT-02.
+La section 5 relie chaque règle de gestion du cahier des charges à la structure de données prévue.
+
+% ======================================================================
+\section{Groupe, rôles et contacts}
+La composition du groupe, les matricules et les adresses e-mail figurent sur la page de garde ; ils ne changeront
+plus sans l’accord écrit de l’enseignant. Nous sommes trois et nous couvrons les cinq rôles du cahier des charges, aucun membre
+n’en cumulant plus de deux.
+
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.4cm}X@{}}
+\toprule
+\textbf{Membre} & \textbf{Rôle(s)} & \textbf{Responsabilités principales}\\
+\midrule
+NDOMO Marie & Cheffe de projet ; concepteur de la base de données & Coordination, envoi des rapports, dépôt Git, modèle de données et persistance.\\
+MODO Teddy & Architecte C++ & Architecture des classes, conventions de code, structure du projet CMake.\\
+TCHOUANTCHE Cyrille & Développeur PDF et interface ; qualité et documentation & Gabarit PDF, écrans, tests, documentation et rapports.\\
+\bottomrule
+\end{tabularx}
+
+% ======================================================================
+\section{Identité de l’entreprise fictive}
+Les douze éléments du cahier des charges (\S 4) sont créés par le groupe. Ils seront stockés dans la table de paramétrage
+\ttu{ENTREPRISE} (annexe A) et jamais codés en dur dans le programme. Aucune donnée des documents d’exemple ni d’une entreprise réelle n’est utilisée.
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}r>{\raggedright\arraybackslash}p{3.4cm}X@{}}
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Élément} & \textbf{Valeur retenue}\\
+\midrule
+1 & Raison sociale et sigle & ELECTECH INNOVATION SARL ; sigle EIS\\
+2 & Forme juridique et capital & Société à responsabilité limitée (SARL) au capital de 1\,000\,000 FCFA\\
+3 & Logo & Éclair dans un anneau ouvert, bleu ; \ttu{logo\_electech.svg} et \ttu{logo\_electech.png} (2\,882\,$\times$\,1\,000 px, fond transparent) -- figure~1\\
+4 & Cachet & Rond : raison sociale, « YAOUNDÉ · CAMEROUN » et mention « SPÉCIMEN » ; \ttu{cachet\_electech.png} (1\,200\,$\times$\,1\,200 px, fond transparent) -- figure~1\\
+5 & Signature & Alain Onana, gérant (fictif) ; \ttu{signature\_gerant.png} (1\,280\,$\times$\,580 px, fond transparent), avec son nom et sa qualité -- figure~1\\
+6 & Slogan & « L’innovation au service de l’énergie. »\\
+7 & Adresse & Odza, Yaoundé, Cameroun ; B.P. 0000 Yaoundé (fictive)\\
+8 & Téléphones & +237 600 00 00 01 ; +237 600 00 00 02 (fictifs)\\
+9 & E-mail et site web & contact@electech-innovation.example ; www.electech-innovation.example\\
+10 & Identifiants fiscaux & NIU : M000000000001X (fictif) ; RCCM : CM-YAO-2026-B-00001 (fictif)\\
+11 & Coordonnées bancaires & Banque Fictive du Cameroun ; RIB : 00000 00000 00000000001 00 (fictif) ; Mobile Money : +237 600 00 00 03 (fictif)\\
+12 & Conditions générales & \parbox[t]{0.95\linewidth}{\raggedright
+(1) Devis valable 30 jours à compter de sa date d’émission. (2) Acompte de 40\,\% à la commande, solde à la réception des travaux.
+(3) Délai d’exécution indiqué sur chaque devis. (4) Paiement par virement, chèque, espèces ou Mobile Money.
+(5) Retard de paiement : pénalité de 1,5\,\% par mois de retard.}\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\begin{figure}[h]
+\centering
+\includegraphics[height=2.5cm]{logo_electech.png}\hfill
+\includegraphics[height=2.5cm]{cachet_electech.png}\hfill
+\includegraphics[height=2.5cm]{signature_gerant.png}
+\caption{Logo, cachet (spécimen) et signature du gérant fictif d’ELECTECH INNOVATION SARL.}
+\end{figure}
+
+\paragraph{Vérification d’unicité.} Nos recherches sur le web, le 30 novembre 2026, n’ont trouvé aucune entreprise camerounaise portant la raison
+sociale « ELECTECH INNOVATION ». Deux noms voisins existent ailleurs : une association britannique, l’Electech Innovation Cluster, et
+une société luxembourgeoise, Elec Innovation S.à r.l. ; ce sont des organisations distinctes, d’autres pays et d’autres statuts. Le logo, le cachet
+et la signature ont été dessinés par le groupe pour ce projet.
+
+% ======================================================================
+\section{Audit des deux documents fournis}
+Nous avons confronté chacune des anomalies A1 à A8 du cahier des charges aux deux documents : le classeur Excel de devis et la
+facture de maintenance (n\textsuperscript{o}~0016). Pour le classeur, nous avons lu les cellules à l’aide d’un script (désignation en colonne B, quantité
+en D, prix unitaire en E) ; les chiffres cités décrivent des tendances et non un inventaire exhaustif.
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Réf.} & \textbf{Constat dans les documents} & \textbf{Parade retenue}\\
+\midrule
+A1 & Feuille \ttu{devis14012024} : le total \ttu{G67} vaut 1\,988\,000 FCFA, mais le texte en \ttu{B68} (« un million neuf cent quatre vingt dix huit mille ») correspond à 1\,998\,000. & Montant en lettres calculé par le programme, jamais saisi (EF-06) ; test CT-02.\\
+A2 & Sur 464 désignations distinctes du classeur, 46 apparaissent avec plusieurs prix unitaires ; « Disjoncteur DPN 16A » est vendu à cinq prix, de 2\,500 à 5\,000 FCFA. & Catalogue unique ; prix appliqué mémorisé par ligne (RG-4, RG-9).\\
+A3 & 15 désignations existent sous plusieurs graphies, par exemple « Interrupteur va et vient » et « Intérrupteur va-et-vient ». & Désignation UNIQUE et recherche dans le catalogue.\\
+A4 & La facture n\textsuperscript{o}~0016 affiche des lignes numérotées 3 à 6 sans contenu : la numérotation est fixe, indépendante des lignes réelles. Le cas des lignes qui commencent au n\textsuperscript{o}~67, signalé par le cahier, reste à localiser dans le classeur. & Numérotation recalculée à chaque affichage, par section.\\
+A5 & La facture porte le numéro « 0016 », sans type ni année. Les numéros 0006 et 0016 apparaissent chacun sur deux documents différents du classeur (noms de feuilles). & Numéro unique, séquentiel et sans trou : FAC-2026-0001 (RG-14).\\
+A6 & Un même en-tête figure sur 58 des 82 feuilles du classeur (cinq premières lignes identiques). & Paramétrage de l’entreprise stocké une seule fois (EF-01).\\
+A7 & Sur la facture, « Main d’œuvre 10\,000 » n’est qu’une ligne de total, sans jours, personnes ni prix journalier ; le classeur contient aussi une ligne de câble à prix unitaire nul. & Prix strictement positif (CHECK et exception C++) ; main-d’œuvre en lignes dédiées (RG-10).\\
+A8 & Sur la facture : aucune ligne de TVA (total = sous-total + main-d’œuvre), adresse postale du client vide, date d’échéance égale à la date d’envoi. & Champs obligatoires et typés ; TVA paramétrée (RG-17) ; échéance calculée.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+Aucune donnée de ces documents (entreprise émettrice, clients, identifiants, coordonnées) n’est reprise dans notre application ni dans ce rapport.
+
+% ======================================================================
+\section{Dictionnaire des données (brouillon)}
+Le dictionnaire complet figure en annexe A : \textbf{104 rubriques réparties en 13 tables}, chacune avec son type C++, son type SQL, sa taille et sa
+contrainte ou règle de calcul. Les choix structurants de cette première version sont les suivants.
+\begin{itemize}
+\item \textbf{Montants entiers.} Tous les montants en FCFA sont des \ttu{std::int64\_t} côté C++ et des \ttu{BIGINT} côté SQL ; \ttu{float} et \ttu{double}
+sont proscrits (EOO-05, EP-04). Les taux et les quantités sont aussi des entiers : 19,25\,\% est stocké 1925 (centièmes de pour cent), une quantité est stockée en centièmes. L’arrondi est un half-up en arithmétique entière.
+\item \textbf{Document unique.} Devis, factures et avoirs partagent la table \ttu{DOCUMENT}, distinguée par \ttu{type\_document} ; ce choix sera confirmé ou revu lors de la modélisation MCD/MLD du jalon R2.
+\item \textbf{Totaux figés à l’émission.} \ttu{montant\_ht}, \ttu{montant\_tva} et \ttu{montant\_ttc} sont fixés à l’émission, une facture émise étant immuable (RG-15).
+\item \textbf{Numéro de ligne non stocké.} Il est recalculé à l’affichage, par section, ce qui supprime l’anomalie A4.
+\item \textbf{Types SQL génériques.} Le SGBD sera fixé définitivement avant R2 : SQLite 3.54.1, via son API C (amalgamation incluse dans le dépôt, dossier \ttu{third\_party/sqlite}).
+\end{itemize}
+
+
+% ======================================================================
+\section{Règles de gestion et structure prévue}
+Chaque règle du cahier des charges doit se retrouver dans le modèle objet C++ et dans la base (§5). Le tableau indique où nous la traduirons ; les noms de classes sont
+provisoires et seront confirmés par le diagramme du jalon R2.
+
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Règle} & \textbf{Traduction prévue (base de données ; classe C++)}\\
+\midrule
+RG-1 & Table \ttu{ENTREPRISE} à une seule ligne, les 12 éléments ; classe \ttu{Entreprise}.\\
+RG-2 & \ttu{CLIENT.code\_client} UNIQUE ; \ttu{type\_client} ; \ttu{niu} obligatoire pour une personne morale ; invariant de \ttu{Client}.\\
+RG-3 & Table \ttu{ADRESSE\_CLIENT} (facturation, chantier) ; \ttu{DOCUMENT.id\_adresse\_facturation}.\\
+RG-4 & \ttu{ARTICLE.reference} et \ttu{designation} UNIQUE ; CHECK \ttu{prix\_unitaire\_ht > 0} ; le constructeur d’\ttu{Article} lève une exception.\\
+RG-5 & CHECK sur \ttu{ARTICLE.unite} ; \ttu{enum class Unite}.\\
+RG-6 & \ttu{FAMILLE\_ARTICLE} ; \ttu{ARTICLE.id\_famille} NOT NULL.\\
+RG-7 & \ttu{DOCUMENT.id\_client} et \ttu{date\_emission} NOT NULL.\\
+RG-8 & \ttu{SECTION\_DOCUMENT.ordre} ; sous-total calculé, jamais saisi ; classe \ttu{Section}.\\
+RG-9 & \ttu{LIGNE\_DOCUMENT} : article, quantité $>$ 0 et prix appliqué mémorisés ; CHECK.\\
+RG-10 & \ttu{est\_main\_oeuvre}, \ttu{nb\_jours}, \ttu{nb\_personnes}, \ttu{prix\_journalier} ; montant = jours $\times$ personnes $\times$ prix.\\
+RG-11 & \ttu{date\_validite} (30 jours par défaut) et \ttu{statut} du devis ; \ttu{enum class StatutDevis}.\\
+RG-12 & \ttu{statut} de la facture ; \ttu{enum class StatutFacture}.\\
+RG-13 & \ttu{DOCUMENT.id\_document\_origine} : une facture provient d’au plus un devis.\\
+RG-14 & \ttu{COMPTEUR\_NUMEROTATION} mis à jour dans la transaction d’émission (EP-06) ; numéros du type FAC-2026-0001.\\
+RG-15 & Déclencheur interdisant UPDATE et DELETE sur une facture émise (EP-07) ; totaux figés ; l’avoir référence la facture.\\
+RG-16 & \ttu{remise\_type} et \ttu{remise\_valeur} ; CHECK entre 0 et 100\,\% pour un pourcentage.\\
+RG-17 & \ttu{TAUX\_TVA.date\_effet} (19,25\,\% au 1\textsuperscript{er} janvier 2026) ; \ttu{motif\_exoneration} obligatoire si exonéré.\\
+RG-18 & \ttu{REGLEMENT.montant} $>$ 0 ; cumul $\leq$ TTC contrôlé par la vue \ttu{v\_reste\_a\_payer} et par le code C++.\\
+RG-19 & \ttu{UTILISATEUR.role} CHECK ; \ttu{enum class Role}.\\
+RG-20 & Table \ttu{JOURNAL} (qui, quoi, quand) ; écriture à chaque création, émission, annulation ou suppression.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+% ======================================================================
+\section{Dépôt Git et projet CMake}
+Le dépôt est hébergé sur GitHub, branche \ttu{main} :\\
+{\small\url{https://github.com/ndomomarie4-commits/electech-innovation-gestion-devis-factures}}\\ L’état remis correspond à l’étiquette Git \ttu{R1}, dont l’identifiant de commit figure dans le message d’envoi.
+
+\begin{lstlisting}
+electech_innovation/
+  CMakeLists.txt        include/montant_lettres.hpp
+  src/main.cpp          src/montant_lettres.cpp
+  tests/doctest.h       tests/test_montant_lettres.cpp
+  assets/               logo, cachet et signature (SVG/PNG)
+\end{lstlisting}
+
+Le \ttu{CMakeLists.txt} impose C++17, active les avertissements \ttu{-Wall -Wextra -pedantic} (EOO-10), compile une bibliothèque
+\ttu{montant\_lettres}, l’exécutable \ttu{electech} et l’exécutable de tests, lancé par \ttu{ctest}. La commande
+\ttu{cmake -S . -B build \&\& cmake --build build} compile le projet sans aucun avertissement.
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Élément} & \textbf{Version exacte}\\
+\midrule
+Compilateur & g++ 12.3.0 (Ubuntu 12.3.0-1ubuntu1\textasciitilde{}22.04.3)\\
+CMake & 3.22.1\\
+Système & Ubuntu 22.04.5 LTS\\
+Tests & doctest 2.4.11\\
+SGBD & voir la section 4\\
+\bottomrule
+\end{tabular}
+
+% ======================================================================
+\section{Module « montant en lettres » et test CT-02}
+Le module, indépendant de toute autre couche (EOO-06), expose deux fonctions qui prennent un \ttu{std::int64\_t} : \ttu{nombre\_en\_lettres}, qui écrit un nombre sans unité, et \ttu{montant\_en\_lettres}, qui y ajoute « francs CFA » (« franc » au singulier pour 0 et 1). Il applique les règles d’accord du français : « et » pour 21, 31, 41, 51, 61 et 71 ; « quatre-vingts » seulement en fin de nombre ; « cent » et « vingt » au pluriel seulement en fin de nombre ou devant « million » et « milliard » ; « mille » invariable. Un nombre négatif lève une exception \ttu{std::invalid\_argument} ; la hiérarchie d’exceptions du projet (EOO-07) sera introduite au jalon R2.
+
+Le test CT-02 est automatisé : l’exécutable de tests (doctest, 13 cas, 57 vérifications) est lancé par \ttu{ctest} et réussit à 100\,\%. Il couvre les quatorze lignes du tableau du cahier des charges, dont voici les résultats :
+
+\begingroup\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+\textbf{Nombre} & \textbf{En lettres obtenu} & \textbf{Résultat}\\
+\midrule
+21 & vingt et un & réussi \\
+71 & soixante et onze & réussi \\
+80 & quatre-vingts & réussi \\
+81 & quatre-vingt-un & réussi \\
+91 & quatre-vingt-onze & réussi \\
+180 & cent quatre-vingts & réussi \\
+200 & deux cents & réussi \\
+201 & deux cent un & réussi \\
+80\,000 & quatre-vingt mille & réussi \\
+180\,000 & cent quatre-vingt mille & réussi \\
+200\,000 & deux cent mille & réussi \\
+1\,988\,000 & un million neuf cent quatre-vingt-huit mille & réussi \\
+2\,000\,000 & deux millions & réussi \\
+5\,594\,500 & cinq millions cinq cent quatre-vingt-quatorze mille cinq cents & réussi \\
+\bottomrule
+\end{tabular}
+\endgroup
+
+Le montant TTC du devis de référence du CT-01 (894\,017 FCFA) est converti en « huit cent quatre-vingt-quatorze mille dix-sept francs CFA ». Les tests couvrent aussi 0, 1, 100, 1\,000, les millions et milliards au pluriel et la plus grande valeur d’un \ttu{std::int64\_t}. Le calcul complet du devis du CT-01 (remise, TVA, arrondis) relève du jalon R2.
+
+% ======================================================================
+\section{Contribution individuelle}
+Chaque taux de la page de garde est étayé ci-dessous ; l’historique Git (\ttu{git shortlog -sn}) permet de le vérifier.
+
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xllr@{}}
+\toprule
+\textbf{Membre} & \textbf{Tâches réalisées pour R1} & \textbf{Heures} & \textbf{Commits} & \textbf{Taux}\\
+\midrule
+NDOMO Marie & \aremplir & \aremplir & \aremplir & \tauxMarie\,\%\\
+MODO Teddy & \aremplir & \aremplir & \aremplir & \tauxTeddy\,\%\\
+TCHOUANTCHE Cyrille & \aremplir & \aremplir & \aremplir & \tauxCyrille\,\%\\
+\bottomrule
+\end{tabularx}
+
+% ======================================================================
+\section{Usage de l’IA générative}
+Conformément au cahier des charges, nous déclarons l’usage suivant.
+
+\begingroup\small
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+\textbf{Outil} & \textbf{Usage} & \textbf{Parties concernées}\\
+\midrule
+Claude (Anthropic) & Lecture et vérification de la conformité du rapport au cahier des charges ; relevés dans les documents d’exemple ; rédaction et mise en forme LaTeX de ce rapport & Sections 2 à 10 et annexe A\\
+Claude (Anthropic) & Écriture du module de conversion et de ses tests doctest & \ttu{include/montant\_lettres.hpp},\newline \ttu{src/montant\_lettres.cpp},\newline \ttu{tests/test\_montant\_lettres.cpp}\\
+Claude (Anthropic) & Dessin du logo, du cachet et de la signature (SVG et PNG) & Dossier \ttu{assets/}\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+Le code produit a été compilé sans avertissement et testé par la cheffe de projet (\ttu{ctest}). Chaque membre doit pouvoir l’expliquer et le modifier en soutenance.
+\todo{confirmer que les trois membres ont relu ce rapport et le code}
+
+% ======================================================================
+\section{Avancement, difficultés et suite}
+\begingroup\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{2.4cm}X@{}}
+\toprule
+\textbf{Attendu à R1} & \textbf{État} & \textbf{Remarque}\\
+\midrule
+Groupe, rôles, adresses e-mail & Réalisé & Matricules et e-mails à finaliser sur la page de garde.\\
+Identité de l’entreprise (12 éléments) & Réalisé & Section 2 ; fichiers dans \ttu{assets/}.\\
+Audit des documents (A1--A8) & Réalisé, avec un cas à localiser & A4 : lignes commençant au n\textsuperscript{o}~67 à retrouver.\\
+Dictionnaire des données (brouillon) & Réalisé & 104 rubriques, annexe A.\\
+Dépôt Git et projet CMake & Réalisé & Étiquette \ttu{R1}.\\
+Module en lettres, CT-02 réussi & Réalisé & Tests automatisés, \ttu{ctest} à 100\,\%.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\paragraph{Difficultés.} Notre première version du module n’avait été essayée que sur quatre valeurs ; nous l’avons reprise et testée sur tout le tableau CT-02. Nous avions aussi prévu
+des montants décimaux, ce qui contredisait l’exigence de montants entiers : le dictionnaire a été corrigé. Enfin, le modèle \ttu{rapport\_avancement\_modele.tex} ne nous
+ayant pas été communiqué à la date de remise, ce rapport utilise une mise en page LaTeX équivalente ; nous le reporterons dans le modèle officiel dès réception.
+
+\paragraph{Prochaine étape (R2, 20 décembre 2026).} Diagrammes UML (cas d’utilisation, classes, séquence), classes du domaine programmées et testées, CT-01 réussi en mémoire,
+MCD et MLD en troisième forme normale, maquettes des écrans et du PDF.
+
+% ======================================================================
+\clearpage
+\appendix
+\section{Dictionnaire des données}
+Les types SQL sont génériques ; les types C++ marqués par une majuscule (\ttu{TypeClient}, \ttu{Unite}, \ttu{Role}, \ttu{Date}, etc.) sont des \ttu{enum class} ou des classes du projet.
+Tous les montants sont des entiers en FCFA.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{4.05cm}p{2.55cm}p{2.0cm}p{0.8cm}p{6.1cm}@{}}
+\toprule \textbf{Rubrique} & \textbf{Type C++} & \textbf{Type SQL} & \textbf{Taille} & \textbf{Contrainte / règle de calcul} \\ \midrule \endfirsthead
+\toprule \textbf{Rubrique} & \textbf{Type C++} & \textbf{Type SQL} & \textbf{Taille} & \textbf{Contrainte / règle de calcul} \\ \midrule \endhead
+\bottomrule \endlastfoot
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table ENTREPRISE (paramétrage, RG-1)}} \\
+\texttt{id\_entreprise} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire ; une seule ligne (RG-1) \\
+\texttt{raison\_sociale} & \texttt{std::string} & \texttt{VARCHAR} & 100 & NOT NULL ; fictive \\
+\texttt{sigle} & \texttt{std::string} & \texttt{VARCHAR} & 10 & NOT NULL \\
+\texttt{forme\_juridique} & \texttt{std::string} & \texttt{VARCHAR} & 30 & NOT NULL (ex. SARL) \\
+\texttt{capital\_fcfa} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & NOT NULL, CHECK \textgreater{} 0 \\
+\texttt{slogan} & \texttt{std::string} & \texttt{VARCHAR} & 150 & Une ligne \\
+\texttt{adresse\_siege} & \texttt{std::string} & \texttt{VARCHAR} & 150 & Quartier ; NOT NULL \\
+\texttt{ville\_siege} & \texttt{std::string} & \texttt{VARCHAR} & 80 & NOT NULL \\
+\texttt{boite\_postale} & \texttt{std::string} & \texttt{VARCHAR} & 30 & Fictive \\
+\texttt{telephone\_1} & \texttt{std::string} & \texttt{VARCHAR} & 20 & Format +237 6XX XX XX XX \\
+\texttt{telephone\_2} & \texttt{std::string} & \texttt{VARCHAR} & 20 & Facultatif \\
+\texttt{email\_contact} & \texttt{std::string} & \texttt{VARCHAR} & 120 & Domaine réservé .example \\
+\texttt{site\_web} & \texttt{std::string} & \texttt{VARCHAR} & 120 & Domaine réservé .example \\
+\texttt{niu} & \texttt{std::string} & \texttt{VARCHAR} & 20 & Fictif ; affiché avec « (fictif) » \\
+\texttt{rccm} & \texttt{std::string} & \texttt{VARCHAR} & 30 & Fictif ; affiché avec « (fictif) » \\
+\texttt{banque} & \texttt{std::string} & \texttt{VARCHAR} & 80 & Fictive \\
+\texttt{rib} & \texttt{std::string} & \texttt{VARCHAR} & 34 & Fictif \\
+\texttt{compte\_mobile\_money} & \texttt{std::string} & \texttt{VARCHAR} & 20 & Fictif \\
+\texttt{conditions\_generales} & \texttt{std::string} & \texttt{TEXT} & – & 5 lignes au plus \\
+\texttt{chemin\_logo} & \texttt{std::string} & \texttt{VARCHAR} & 200 & Fichier SVG ou PNG \\
+\texttt{chemin\_cachet} & \texttt{std::string} & \texttt{VARCHAR} & 200 & PNG à fond transparent \\
+\texttt{chemin\_signature} & \texttt{std::string} & \texttt{VARCHAR} & 200 & PNG à fond transparent \\
+\texttt{nom\_signataire} & \texttt{std::string} & \texttt{VARCHAR} & 80 & NOT NULL \\
+\texttt{qualite\_signataire} & \texttt{std::string} & \texttt{VARCHAR} & 60 & NOT NULL \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table CLIENT}} \\
+\texttt{id\_client} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire auto-incrémentée \\
+\texttt{code\_client} & \texttt{std::string} & \texttt{VARCHAR} & 20 & UNIQUE, NOT NULL (RG-2) \\
+\texttt{type\_client} & \texttt{TypeClient} & \texttt{VARCHAR} & 10 & CHECK : PHYSIQUE ou MORALE \\
+\texttt{nom} & \texttt{std::string} & \texttt{VARCHAR} & 100 & Obligatoire pour une personne physique \\
+\texttt{prenom} & \texttt{std::string} & \texttt{VARCHAR} & 100 & Facultatif \\
+\texttt{raison\_sociale} & \texttt{std::string} & \texttt{VARCHAR} & 150 & Obligatoire pour une personne morale \\
+\texttt{niu} & \texttt{std::string} & \texttt{VARCHAR} & 20 & Obligatoire pour une personne morale ; fictif (RG-2) \\
+\texttt{telephone} & \texttt{std::string} & \texttt{VARCHAR} & 20 & Facultatif \\
+\texttt{email} & \texttt{std::string} & \texttt{VARCHAR} & 120 & Facultatif \\
+\texttt{date\_creation} & \texttt{Date} & \texttt{DATE} & – & NOT NULL \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table ADRESSE\_CLIENT}} \\
+\texttt{id\_adresse} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{id\_client} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers CLIENT, NOT NULL \\
+\texttt{type\_adresse} & \texttt{TypeAdresse} & \texttt{VARCHAR} & 15 & CHECK : FACTURATION ou CHANTIER (RG-3) \\
+\texttt{quartier} & \texttt{std::string} & \texttt{VARCHAR} & 100 & NOT NULL \\
+\texttt{ville} & \texttt{std::string} & \texttt{VARCHAR} & 80 & NOT NULL \\
+\texttt{boite\_postale} & \texttt{std::string} & \texttt{VARCHAR} & 30 & Facultatif \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table FAMILLE\_ARTICLE}} \\
+\texttt{id\_famille} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{libelle} & \texttt{std::string} & \texttt{VARCHAR} & 60 & UNIQUE, NOT NULL (RG-6) \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table ARTICLE}} \\
+\texttt{id\_article} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{reference} & \texttt{std::string} & \texttt{VARCHAR} & 20 & UNIQUE, NOT NULL (RG-4) \\
+\texttt{designation} & \texttt{std::string} & \texttt{VARCHAR} & 150 & UNIQUE, NOT NULL (RG-4, anomalie A3) \\
+\texttt{unite} & \texttt{Unite} & \texttt{VARCHAR} & 2 & CHECK : U, ml, m2, RQ, FF, kg, h, j (RG-5) \\
+\texttt{prix\_unitaire\_ht} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & CHECK \textgreater{} 0 (RG-4, anomalie A7) \\
+\texttt{id\_famille} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers FAMILLE\_ARTICLE (RG-6) \\
+\texttt{actif} & \texttt{bool} & \texttt{BOOLEAN} & – & Par défaut vrai \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table TAUX\_TVA}} \\
+\texttt{id\_taux} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{taux\_centiemes} & \texttt{int} & \texttt{INTEGER} & – & En centièmes de \% : 1925 = 19,25 \% ; CHECK entre 0 et 10000 \\
+\texttt{date\_effet} & \texttt{Date} & \texttt{DATE} & – & NOT NULL (RG-17 : taux daté) \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table DOCUMENT (devis, facture, avoir)}} \\
+\texttt{id\_document} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{type\_document} & \texttt{TypeDocument} & \texttt{VARCHAR} & 10 & CHECK : DEVIS, FACTURE ou AVOIR \\
+\texttt{numero} & \texttt{std::string} & \texttt{VARCHAR} & 20 & UNIQUE ; attribué à l’émission : FAC-2026-0001 (RG-14, A5) \\
+\texttt{id\_client} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers CLIENT, NOT NULL (RG-7) \\
+\texttt{id\_adresse\_facturation} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers ADRESSE\_CLIENT (A8) \\
+\texttt{date\_emission} & \texttt{Date} & \texttt{DATE} & – & NOT NULL \\
+\texttt{date\_validite} & \texttt{Date} & \texttt{DATE} & – & Devis : émission + 30 jours par défaut (RG-11) \\
+\texttt{date\_echeance} & \texttt{Date} & \texttt{DATE} & – & Facture : calculée d’après les conditions de paiement (A8) \\
+\texttt{date\_intervention} & \texttt{Date} & \texttt{DATE} & – & Facultative ; jamais saisie dans la désignation (A8) \\
+\texttt{statut} & \texttt{StatutDocument} & \texttt{VARCHAR} & 25 & CHECK selon le type (RG-11, RG-12) \\
+\texttt{id\_document\_origine} & \texttt{int} & \texttt{INTEGER} & – & Devis source d’une facture (RG-13) ou facture annulée par un avoir (RG-15) \\
+\texttt{remise\_type} & \texttt{TypeRemise} & \texttt{VARCHAR} & 10 & CHECK : AUCUNE, POURCENT ou MONTANT (RG-16) \\
+\texttt{remise\_valeur} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & $\geq$ 0 ; centièmes de \% si POURCENT ($\leq$ 10000), FCFA si MONTANT \\
+\texttt{id\_taux\_tva} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers TAUX\_TVA ; NULL si exonéré (RG-17) \\
+\texttt{motif\_exoneration} & \texttt{std::string} & \texttt{VARCHAR} & 150 & Obligatoire si le document est exonéré (RG-17) \\
+\texttt{montant\_ht} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & Figé à l’émission : somme des sections moins la remise (RG-15) \\
+\texttt{montant\_tva} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & Net HT × taux, arrondi half-up en arithmétique entière \\
+\texttt{montant\_ttc} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & montant\_ht + montant\_tva \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table SECTION\_DOCUMENT}} \\
+\texttt{id\_section} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{id\_document} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers DOCUMENT, NOT NULL \\
+\texttt{ordre} & \texttt{int} & \texttt{SMALLINT} & – & $\geq$ 1 ; la numérotation affichée est recalculée par section (A4) \\
+\texttt{intitule} & \texttt{std::string} & \texttt{VARCHAR} & 100 & NOT NULL (RG-8) \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table LIGNE\_DOCUMENT}} \\
+\texttt{id\_ligne} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{id\_section} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers SECTION\_DOCUMENT, NOT NULL (RG-9) \\
+\texttt{id\_article} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers ARTICLE, NOT NULL (RG-9) \\
+\texttt{quantite\_centiemes} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & CHECK \textgreater{} 0 ; quantité × 100 (EP-04) \\
+\texttt{prix\_unitaire\_applique} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & CHECK \textgreater{} 0 ; mémorisé à l’émission (RG-9, A2) \\
+\texttt{est\_main\_oeuvre} & \texttt{bool} & \texttt{BOOLEAN} & – & Ligne de main-d’œuvre dédiée (RG-10, A7) \\
+\texttt{nb\_jours} & \texttt{int} & \texttt{SMALLINT} & – & $\geq$ 1 si main-d’œuvre, sinon NULL \\
+\texttt{nb\_personnes} & \texttt{int} & \texttt{SMALLINT} & – & $\geq$ 1 si main-d’œuvre, sinon NULL \\
+\texttt{prix\_journalier} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & \textgreater{} 0 si main-d’œuvre, sinon NULL \\
+\texttt{montant\_ligne} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & Quantité × prix appliqué (half-up) ou jours × personnes × prix journalier \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table REGLEMENT}} \\
+\texttt{id\_reglement} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{id\_facture} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers DOCUMENT (type FACTURE), NOT NULL \\
+\texttt{date\_reglement} & \texttt{Date} & \texttt{DATE} & – & NOT NULL \\
+\texttt{montant} & \texttt{std::int64\_t} & \texttt{BIGINT} & – & CHECK \textgreater{} 0 ; cumul $\leq$ montant\_ttc de la facture (RG-18) \\
+\texttt{mode\_reglement} & \texttt{ModeReglement} & \texttt{VARCHAR} & 15 & CHECK : ESPECES, VIREMENT, CHEQUE ou MOBILE\_MONEY \\
+\texttt{reference} & \texttt{std::string} & \texttt{VARCHAR} & 60 & Facultative selon le mode \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table UTILISATEUR}} \\
+\texttt{id\_utilisateur} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{login} & \texttt{std::string} & \texttt{VARCHAR} & 40 & UNIQUE, NOT NULL \\
+\texttt{mot\_de\_passe\_hash} & \texttt{std::string} & \texttt{VARCHAR} & 128 & Haché et salé, jamais en clair (EP-10) \\
+\texttt{role} & \texttt{Role} & \texttt{VARCHAR} & 15 & CHECK : ADMINISTRATEUR, COMMERCIAL ou COMPTABLE (RG-19) \\
+\texttt{actif} & \texttt{bool} & \texttt{BOOLEAN} & – & Par défaut vrai \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table JOURNAL}} \\
+\texttt{id\_journal} & \texttt{int} & \texttt{INTEGER} & – & Clé primaire \\
+\texttt{id\_utilisateur} & \texttt{int} & \texttt{INTEGER} & – & Clé étrangère vers UTILISATEUR, NOT NULL \\
+\texttt{date\_heure} & \texttt{DateHeure} & \texttt{TIMESTAMP} & – & NOT NULL (quand) \\
+\texttt{action} & \texttt{std::string} & \texttt{VARCHAR} & 30 & Création, émission, annulation ou suppression (quoi, RG-20) \\
+\texttt{objet} & \texttt{std::string} & \texttt{VARCHAR} & 60 & Type et numéro du document concerné \\
+\texttt{detail} & \texttt{std::string} & \texttt{TEXT} & – & Facultatif \\
+\addlinespace
+\multicolumn{5}{@{}l}{\cellcolor{gray!15}\textbf{Table COMPTEUR\_NUMEROTATION}} \\
+\texttt{type\_document} & \texttt{TypeDocument} & \texttt{VARCHAR} & 10 & Clé primaire composée avec annee (EP-06) \\
+\texttt{annee} & \texttt{int} & \texttt{SMALLINT} & – & Clé primaire composée \\
+\texttt{dernier\_numero} & \texttt{int} & \texttt{INTEGER} & – & $\geq$ 0 ; mis à jour dans la transaction d’émission (RG-14) \\
+\addlinespace
+\end{longtable}\endgroup
+
+\end{document}
